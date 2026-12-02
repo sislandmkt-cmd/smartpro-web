@@ -1569,6 +1569,7 @@
             <div style="margin-bottom:1rem;">
               <label for="f-city" style="display:block; font-size:.75rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.5); margin-bottom:.5rem;">City / Area</label>
               <input id="f-city" type="text" value="Castle Rock, CO" placeholder="Parker, Castle Rock, Centennial..." style="width:100%; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); border-radius:10px; padding:.75rem 1rem; color:var(--white); font-family:var(--font-body); font-size:.9rem; outline:none; transition: border-color .2s;" onfocus="this.style.borderColor='rgba(77,166,216,.6)'" onblur="this.style.borderColor='rgba(255,255,255,.15)'" />
+              <input id="f-website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
             </div>
 
             <div style="margin-bottom:1.6rem;">
@@ -2090,6 +2091,7 @@
       if (p) p.value = 'Commercial';
     }
 
+    window.__spLoadedAt = Date.now();
     async function submitEstimate() {
       const name     = document.getElementById('f-name').value.trim();
       const phone    = document.getElementById('f-phone').value.trim();
@@ -2104,6 +2106,14 @@
       if (!name || !phone || !service) {
         errorEl.textContent = 'Please fill in Name, Phone, and Service.';
         errorEl.style.display = 'block';
+        return;
+      }
+
+      // Anti-spam: hidden field filled, or submitted impossibly fast => fake success, nothing sent, no conversion
+      var hp = document.getElementById('f-website');
+      if ((hp && hp.value) || (Date.now() - (window.__spLoadedAt || 0)) < 2000) {
+        document.getElementById('form-fields').style.display = 'none';
+        document.getElementById('form-success').style.display = 'block';
         return;
       }
 
